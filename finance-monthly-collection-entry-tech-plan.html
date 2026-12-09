@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technical Plan - Monthly Collection Entry in Finance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --secondary: #64748b;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --bg-body: #f8fafc;
+      --bg-card: #ffffff;
+      --border-card: #e2e8f0;
+      --danger: #ef4444;
+      --danger-light: #fef2f2;
+      --danger-border: #fecaca;
+      --warning: #f59e0b;
+      --warning-light: #fffbeb;
+      --warning-border: #fde68a;
+      --success: #10b981;
+      --success-light: #ecfdf5;
+      --success-border: #a7f3d0;
+      --info: #0ea5e9;
+      --info-light: #f0f9ff;
+      --info-border: #bae6fd;
+      --code-bg: #1e293b;
+      --code-text: #f8fafc;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.65;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: white;
+      padding: 48px 32px;
+      border-bottom: 4px solid var(--primary);
+    }
+
+    .header-container { max-width: 1200px; margin: 0 auto; }
+
+    .badge-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(254, 243, 199, 0.2);
+      border: 1px solid #fde68a;
+      color: #fef3c7;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+
+    .subtitle { font-size: 1.15rem; color: #94a3b8; max-width: 850px; line-height: 1.55; }
+    .subtitle code { background: rgba(255,255,255,0.08); color: #e2e8f0; border-color: rgba(255,255,255,0.15); }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.875rem;
+      color: #cbd5e1;
+    }
+
+    .meta-item strong { color: white; }
+
+    .main-layout {
+      max-width: 1200px;
+      margin: 32px auto;
+      padding: 0 24px 64px 24px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 36px;
+    }
+
+    @media (max-width: 900px) {
+      .main-layout { grid-template-columns: 1fr; padding: 0 16px 48px 16px; }
+      .toc-sidebar { display: none; }
+      header { padding: 32px 16px; }
+      h1 { font-size: 1.8rem; }
+      section { padding: 22px; }
+    }
+
+    .toc-sidebar {
+      position: sticky;
+      top: 24px;
+      height: fit-content;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .toc-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--secondary);
+      margin-bottom: 16px;
+    }
+
+    .toc-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+
+    .toc-list a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: all 0.2s;
+      display: block;
+    }
+
+    .toc-list a:hover { color: var(--primary); background: var(--primary-light); }
+
+    .content-area { min-width: 0; }
+
+    section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 18px;
+      padding: 32px;
+      margin-bottom: 32px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
+    }
+
+    h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+
+    h3 { font-size: 1.22rem; font-weight: 700; color: #1e293b; margin: 24px 0 12px 0; }
+
+    p { color: var(--text-muted); font-size: 0.975rem; margin-bottom: 16px; }
+
+    ul, ol { color: var(--text-muted); font-size: 0.95rem; padding-left: 22px; margin-bottom: 16px; }
+    li { margin-bottom: 6px; }
+
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 20px 0;
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+    }
+
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+    thead { background: #f1f5f9; }
+
+    th {
+      padding: 12px 16px;
+      font-weight: 700;
+      color: #334155;
+      border-bottom: 1px solid var(--border-card);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85em;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      overflow-wrap: anywhere;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 20px;
+      border-radius: 12px;
+      overflow-x: auto;
+      margin: 16px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+
+    pre code { background: transparent; color: inherit; padding: 0; border: none; }
+
+    .callout {
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 20px 0;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      font-size: 0.95rem;
+    }
+
+    .callout-icon { font-size: 1.4rem; line-height: 1; }
+    .callout-content { flex: 1; min-width: 0; }
+    .callout-title { font-weight: 700; margin-bottom: 4px; }
+    .callout ul { color: inherit; margin: 6px 0 0 0; }
+
+    .callout.danger { background: var(--danger-light); border: 1px solid var(--danger-border); color: #991b1b; }
+    .callout.danger .callout-title { color: #b91c1c; }
+    .callout.warning { background: var(--warning-light); border: 1px solid var(--warning-border); color: #92400e; }
+    .callout.warning .callout-title { color: #b45309; }
+    .callout.info { background: var(--info-light); border: 1px solid var(--info-border); color: #075985; }
+    .callout.info .callout-title { color: #0284c7; }
+    .callout.success { background: var(--success-light); border: 1px solid var(--success-border); color: #065f46; }
+    .callout.success .callout-title { color: #059669; }
+
+    .method-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+    }
+    .method-get { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+    .method-post { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .method-put { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-blue { background: #dbeafe; color: #1d4ed8; }
+    .pill-green { background: #dcfce7; color: #15803d; }
+    .pill-red { background: #fee2e2; color: #b91c1c; }
+    .pill-amber { background: #fef3c7; color: #b45309; }
+    .pill-gray { background: #f1f5f9; color: #475569; }
+
+    .step-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 16px;
+    }
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .step-body { flex: 1; min-width: 0; }
+    .step-title { font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+    .step-desc { font-size: 0.9rem; color: var(--text-muted); }
+
+    footer {
+      text-align: center;
+      padding: 32px;
+      color: var(--secondary);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border-card);
+      background: white;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <div class="badge-header">🛠️ TECHNICAL PLAN &bull; UNDER REVIEW</div>
+      <h1>Monthly Collection Entry in Finance: Technical Plan</h1>
+      <div class="subtitle">
+        How we build the feature described in the <a href="finance-monthly-collection-entry-brd.html" style="color:#93c5fd">BRD</a>, split into phases that each fit in one working session and end in a testable state.
+      </div>
+      <div class="meta-bar">
+        <div class="meta-item"><strong>Repos:</strong> society-management-backend &bull; society-management-frontend &bull; ebuilding-admin</div>
+        <div class="meta-item"><strong>Base:</strong> <code>develop</code> (backend d4303376)</div>
+        <div class="meta-item"><strong>Review Status:</strong> <span class="pill pill-amber" style="padding: 2px 8px; font-size: 0.75rem;">Draft &bull; Not Approved Yet</span></div>
+        <div class="meta-item"><strong>Last Updated:</strong> 4 Nov 2026 IST</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-layout">
+
+    <aside class="toc-sidebar">
+      <div class="toc-title">📑 Contents</div>
+      <ul class="toc-list" style="padding-left: 0;">
+        <li><a href="#findings">1. Findings From the Code</a></li>
+        <li><a href="#design">2. Key Design Choices</a></li>
+        <li><a href="#phases">3. Phases at a Glance</a></li>
+        <li><a href="#p0">Phase 0: Prep &amp; Data Check</a></li>
+        <li><a href="#p0-results">Phase 0 Results</a></li>
+        <li><a href="#p1">Phase 1: Backend Foundation</a></li>
+        <li><a href="#p2">Phase 2: Calculation Core</a></li>
+        <li><a href="#p3">Phase 3: Cron, Re-log, Notice APIs</a></li>
+        <li><a href="#p4">Phase 4: Filters, Totals, Reports</a></li>
+        <li><a href="#p5">Phase 5: Frontend Finance</a></li>
+        <li><a href="#p6">Phase 6: Toggles (FE + Admin)</a></li>
+        <li><a href="#p7">Phase 7: Past-Months Script &amp; Rollout</a></li>
+        <li><a href="#decisions">4. Decisions Needed</a></li>
+        <li><a href="#qa">5. End-to-End QA</a></li>
+      </ul>
+    </aside>
+
+    <main class="content-area">
+
+      <section id="findings">
+        <h2>1. Findings From the Code</h2>
+        <p>Things found while planning that change or sharpen the BRD:</p>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>#</th><th>Finding</th><th>Impact</th></tr></thead>
+            <tbody>
+              <tr><td>F1</td><td><code>member_charge</code> payments are created by <strong>vendor service bookings</strong> (<code>service-booking.service.js</code>): a member paying a vendor. They are not dues or late charges.</td><td><span class="pill pill-green">Decided, BRD fixed</span> Exclude <code>member_charge</code>. Rule: only money actually credited to the society; nothing for vendors or platform subscriptions. Late charges are added to the maintenance bill (<code>maintenanceDueCharge</code>) and paid with it, so they are already counted through <code>maintenance</code> payments.</td></tr>
+              <tr><td>F2</td><td><code>Transaction</code> has <strong>no <code>society_id</code></strong>. The existing report pipeline (<code>transaction.pipeline.js</code>) finds the society through maintenance bill → floor unit, place booking → floor unit, or advance payment → floor unit.</td><td>The collection query reuses that lookup chain. It must <strong>de-duplicate by payment</strong>, since unwinding <code>maintenance_id</code> gives one row per bill.</td></tr>
+              <tr><td>F3</td><td>Easebuzz values in <code>payment_gateway_response</code> are stored as sent, likely <strong>strings</strong>.</td><td>Convert with <code>Number()</code> and round to 2 decimals before adding up.</td></tr>
+              <tr><td>F4</td><td>Manual create spreads the whole request body into the new entry (<code>{ user_id, ...body }</code>).</td><td><span class="pill pill-red">Must fix</span> Strip <code>source</code>, <code>period</code>, <code>breakdown</code>, <code>transaction_ids</code> from manual creates, and reject the gateway and system types there. Otherwise an admin could forge a system entry.</td></tr>
+              <tr><td>F5</td><td>Society Health live metrics (<code>societyHealth.liveMetrics.dao.js</code>) mark a society as having "credit income" if any credit entry exists.</td><td>With the toggle on by default, every society with collections would pass that check. Decide whether to exclude <code>source: system</code> there (<a href="#decisions">D2</a>).</td></tr>
+              <tr><td>F6</td><td>Finance amounts are used in many places: list totals, search-by-amount, report summary (overall, by category, by payment method, monthly trend, month-on-month), Excel and PDF exports.</td><td>All of them need the same "partial amount under a payment-type filter" logic. One shared helper, built in Phase 4.</td></tr>
+              <tr><td>F7</td><td>The Flutter app only handles notifications for Finance; the screens are web.</td><td>Reusing the existing <code>CREATE_EXPENSE</code> notification type means <strong>no app release</strong> is needed.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="design">
+        <h2>2. Key Design Choices</h2>
+        <ul>
+          <li><strong>Breakdown as an array</strong>, not an object: <code>[{ payment_type, count, gross, service_fee, service_tax, charges, net }]</code>. Filters can then use <code>$elemMatch</code> / <code>$filter</code> on <code>payment_type</code>. The BRD example shows an object; the data is the same.</li>
+          <li><strong>System type name behind one constant.</strong> A placeholder value (e.g. <code>collection</code>) in <code>config/expense.js</code>, so the final name is a one-line change.</li>
+          <li><strong>One calculation function</strong> used by the cron, re-log and the past-months script, so all three always agree.</li>
+          <li><strong>Idempotency from the database:</strong> partial unique index on <code>{ society_id, source, period }</code> for active system entries. A duplicate insert error means "already done", not a failure.</li>
+          <li><strong>"Skip if any entry, including deleted"</strong> is a lookup before insert; the index only protects active ones.</li>
+          <li><strong>Society toggle stored as <code>!== false</code></strong>, like <code>is_expense_management_enabled_for_member</code>: existing societies with no field read as on, so no data migration.</li>
+          <li><strong>Global flag</strong> follows <code>staffAttendanceFeatureFlag.service.js</code>: cached read of <code>PlatformConfig</code>, get/set for the admin console, one <code>evaluate…Status({ societyId })</code> helper.</li>
+        </ul>
+      </section>
+
+      <section id="phases">
+        <h2>3. Phases at a Glance</h2>
+        <p>Each phase is sized for one session, ends with tests passing, and can be reviewed on its own. Backend phases 1–4 can go in one PR or one PR each.</p>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Phase</th><th>Repo</th><th>Size</th><th>Depends on</th><th>Ends with</th></tr></thead>
+            <tbody>
+              <tr><td><a href="#p0">0. Prep &amp; data check</a></td><td>Docs, dev DB (read-only)</td><td><span class="pill pill-green">S</span></td><td>None</td><td>Dev counts known, BRD corrected</td></tr>
+              <tr><td><a href="#p1">1. Backend foundation</a></td><td>Backend</td><td><span class="pill pill-amber">M</span></td><td>0</td><td>Models, flags, hardened manual create</td></tr>
+              <tr><td><a href="#p2">2. Calculation core</a></td><td>Backend</td><td><span class="pill pill-red">L</span></td><td>1</td><td>Figures for any society and month, tested</td></tr>
+              <tr><td><a href="#p3">3. Cron, re-log, notice APIs</a></td><td>Backend</td><td><span class="pill pill-amber">M</span></td><td>2</td><td>Entries created end to end on dev</td></tr>
+              <tr><td><a href="#p4">4. Filters, totals, reports</a></td><td>Backend</td><td><span class="pill pill-red">L</span></td><td>1</td><td>Partial amounts everywhere, Gateway filter</td></tr>
+              <tr><td><a href="#p5">5. Frontend Finance</a></td><td>Frontend</td><td><span class="pill pill-red">L</span></td><td>3, 4</td><td>System entries usable in the app</td></tr>
+              <tr><td><a href="#p6">6. Toggles</a></td><td>Frontend + Admin</td><td><span class="pill pill-green">S</span></td><td>1</td><td>Society and global switches in the UI</td></tr>
+              <tr><td><a href="#p7">7. Past-months script &amp; rollout</a></td><td>Backend</td><td><span class="pill pill-amber">M</span></td><td>All</td><td>Live on production</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout info">
+          <div class="callout-icon">💡</div>
+          <div class="callout-content">
+            <div class="callout-title">Parallel work</div>
+            Phase 4 only needs Phase 1, so it can run alongside Phases 2–3. Phase 6 can start right after Phase 1.
+          </div>
+        </div>
+      </section>
+
+      <section id="p0">
+        <h2>Phase 0: Prep &amp; Data Check</h2>
+        <ul>
+          <li>Read-only counts on the <strong>dev</strong> database (never prod):
+            <ul>
+              <li>Successful gateway payments with empty <code>settlement_amount</code>, by month.</li>
+              <li>Successful/approved payments with no <code>approved_at</code>, by month.</li>
+              <li>Does <code>settlement_amount</code> equal <code>payment_amount − service_fee − service_tax</code>? Count mismatches.</li>
+              <li>Whether values are strings or numbers.</li>
+            </ul>
+          </li>
+          <li>Correct the BRD: breakdown as an array, F4 hardening, <code>member_charge</code>. Done 4 Nov 2026.</li>
+          <li>Settle decisions <a href="#decisions">D1–D4</a>.</li>
+          <li>Create <code>feat/finance-monthly-collection-entry</code> from <code>develop</code> in each repo (repo branch rule: <code>feat/</code>, not <code>feature/</code>). Done 4 Nov 2026.</li>
+        </ul>
+      </section>
+
+      <section id="p0-results">
+        <h2>Phase 0 Results (dev, 4 Nov 2026)</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Check</th><th>Result</th><th>Effect on build</th></tr></thead>
+            <tbody>
+              <tr><td>Completed payment types</td><td>Society: <code>maintenance</code> (cash 1350, cheque 27, gateway 13, online 136), <code>special_bill</code> (cash 36, cheque 9, gateway 11, online 9). Excluded: <code>member_charge</code> 171, <code>subscription</code> 199, <code>ai_subscription</code> 8, <code>vendor_credit</code> 294.</td><td>Allow-list of <code>maintenance</code> + <code>special_bill</code> confirmed. Without it, 171 vendor service payments would have been counted.</td></tr>
+              <tr><td>Missing <code>approved_at</code></td><td>0</td><td>Skip rule is safe; log only.</td></tr>
+              <tr><td>Missing <code>settlement_amount</code></td><td>0</td><td>D3: skip and log.</td></tr>
+              <tr><td>Stored types</td><td>All four Easebuzz figures are <strong>strings</strong></td><td>F3 confirmed: convert with <code>Number()</code>, round to 2 decimals.</td></tr>
+              <tr><td>settlement = payment − fee − GST</td><td>24 / 24 match, max difference 0; <code>payment_amount</code> = <code>amount</code> in all 24</td><td>Charges = gross − settlement is exact.</td></tr>
+              <tr><td>Advance payments</td><td>All linked payments are <code>module_type: maintenance</code></td><td>Covered by the allow-list.</td></tr>
+              <tr><td>Place bookings</td><td>Completed with <code>place_booking_id</code>: 50 <code>special_bill</code>, 3 <code>maintenance</code></td><td>Both allowed. Society lookup: bill first, then booking, then advance.</td></tr>
+              <tr><td>Payments with no society link</td><td>0</td><td>Every society payment can be placed in a society.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Dev has only 24 completed society gateway payments, so these results are a good sign, not proof for production.</p>
+      </section>
+
+      <section id="p1">
+        <h2>Phase 1: Backend Foundation</h2>
+        <h3>Changes</h3>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>File</th><th>Change</th></tr></thead>
+            <tbody>
+              <tr><td><code>src/config/expense.js</code></td><td>Add <code>expenseSources</code> (<code>manual</code>, <code>system</code>), system type constant, <code>GATEWAY</code> filter value, payment types used in the breakdown.</td></tr>
+              <tr><td><code>expense/expense.model.js</code></td><td>Add <code>source</code> (default <code>manual</code>), <code>period</code> (<code>YYYY-MM</code>), <code>breakdown</code> (array), <code>transaction_ids</code>. <code>user_id</code> required only for manual. <code>transaction_type</code> enum gains the system type. Validator: <code>source: system</code> ⇒ <code>type: credit</code>. Partial unique index.</td></tr>
+              <tr><td><code>expense/expense.service.js</code> (<code>createExpense</code>)</td><td>Whitelist manual fields (F4). Reject gateway and system types on manual create.</td></tr>
+              <tr><td><code>society/society.model.js</code>, <code>society.dao.js</code>, <code>society.service.js</code></td><td>New <code>is_monthly_collection_entry_enabled</code> (default <code>true</code>), saved with the other feature settings, returned in society details, included in the feature-config change log.</td></tr>
+              <tr><td><code>platform/platformConfig.model.js</code></td><td>Global flag + <code>updated_by</code> (default off until rollout).</td></tr>
+              <tr><td><code>platform/monthlyCollectionFeatureFlag.service.js / .controller.js / .routes.js</code> (new)</td><td>Cached read, get/set for the admin console, <code>evaluateMonthlyCollectionStatus({ societyId })</code>. Copy of the staff-attendance pattern.</td></tr>
+              <tr><td><code>societyAdmin/societyAdmin.model.js</code></td><td><code>collection_notice_seen_at</code> per admin.</td></tr>
+              <tr><td>Society details response</td><td>Include whether the global flag is on, so the frontend can hide the toggle.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Tests</h3>
+        <ul>
+          <li>Model: system entry without <code>user_id</code> saves; debit system entry is rejected; second active entry for the same society and month fails on the index.</li>
+          <li>Manual create ignores injected <code>source</code>/<code>breakdown</code> and rejects the gateway/system types.</li>
+          <li>Flag helper: global off, society off, both on, field missing on society reads as on.</li>
+        </ul>
+        <div class="callout success">
+          <div class="callout-icon">✅</div>
+          <div class="callout-content">
+            <div class="callout-title">Done 4 Nov 2026 (uncommitted, on <code>feat/finance-monthly-collection-entry</code>)</div>
+            Built as above, with three changes:
+            <ul>
+              <li><strong>Global flag for the app</strong> comes from a new <code>GET /platform/monthly-collection/status</code> (any signed-in user), not the society details response. Admin uses <code>GET/PUT /platform/monthly-collection/config</code>. Folder: <code>src/modules/platform/monthlyCollectionConfig/</code>.</li>
+              <li><strong>No flag cache:</strong> the permissions rule forbids caching feature switches, so the flag is read fresh; a read failure counts as off.</li>
+              <li><strong>F4 was smaller:</strong> the DAO already saves only known fields, so manual create only needed to refuse the system type.</li>
+            </ul>
+            Index declared in the schema; it covers system entries only (none exist yet), so no migration script. Tests: <code>expense.model.test.js</code>, <code>expense.service.test.js</code>, <code>monthlyCollectionConfig.service.test.js</code>.
+          </div>
+        </div>
+      </section>
+
+      <section id="p2">
+        <h2>Phase 2: Calculation Core</h2>
+        <h3>Query: <code>transaction.dao.js</code></h3>
+        <p><code>getCompletedCollectionsForPeriod({ start, end, societyIds? })</code>:</p>
+        <ol>
+          <li>Match <code>transaction_status ∈ { success, approved }</code>, <code>approved_at</code> in the IST month, <code>module_type ∈ { maintenance, special_bill }</code>. This is an allow-list: only society money. Vendor (<code>member_charge</code>, <code>vendor_credit</code>) and platform (<code>subscription</code>, <code>ai_subscription</code>) payments never match, and any new module type stays out until added on purpose.</li>
+          <li>Find the floor unit through maintenance bill, place booking or advance payment (same chain as <code>transaction.pipeline.js</code>), then its <code>society_id</code>.</li>
+          <li>Group by payment <code>_id</code> to remove duplicates, then return per society.</li>
+          <li>Separately count payments with no <code>approved_at</code> for the log (they are skipped).</li>
+        </ol>
+        <p>Optional <code>societyIds</code> lets the cron do one query for a batch of societies and re-log do one society.</p>
+        <h3>Service: <code>expense/monthlyCollection.service.js</code> (new)</h3>
+        <ul>
+          <li><code>calculateMonthlyCollection(societyId, period)</code> → <code>{ amount, breakdown, transaction_ids, skipped }</code>.
+            <ul>
+              <li>cash / cheque / online: <code>net = amount</code>.</li>
+              <li>gateway: <code>gross = payment_amount</code>, <code>net = settlement_amount</code>, <code>charges = gross − net</code>, fee and GST kept for display. Missing <code>settlement_amount</code>: server log (decision D3 for what to count).</li>
+              <li>Round each figure to 2 decimals; <code>amount</code> = sum of nets.</li>
+            </ul>
+          </li>
+          <li><code>createSystemEntry({ societyId, period, calc, userId = null, notify })</code>: inserts the entry dated the last day of the month (IST), purpose "Collections for October 2026", writes the activity log (system or admin), sends the <code>CREATE_EXPENSE</code> notification with the member-visibility rule. A duplicate-key error returns "already exists".</li>
+        </ul>
+        <h3>Tests</h3>
+        <ul>
+          <li>Payment covering three bills counted once. Advance payment counted in its own month; bill settled from advance not counted.</li>
+          <li>Payment at 23:59:59 IST on the last day falls in that month; approved next month falls in the next.</li>
+          <li><code>member_charge</code>, <code>subscription</code>, <code>ai_subscription</code>, <code>vendor_credit</code> excluded.</li>
+          <li>Gateway with string values; gross − net equals charges.</li>
+          <li>Empty month returns nothing to create.</li>
+        </ul>
+        <div class="callout success">
+          <div class="callout-icon">✅</div>
+          <div class="callout-content">
+            <div class="callout-title">Built 4 Nov 2026 (uncommitted until the dev data check)</div>
+            <ul>
+              <li>Query in <code>transaction.pipeline.js</code> (<code>buildCompletedCollectionsPipeline</code>) with a thin <code>findCompletedCollectionsForPeriod</code> in the DAO; both files were already over 400 lines.</li>
+              <li>Feature code in the expense module: <code>monthlyCollection.constants.js</code>, <code>.dao.js</code>, <code>.service.js</code>. Money added up in paise.</li>
+              <li>Activity log and notification run after the entry is saved; if they fail, the failure is logged and the entry kept.</li>
+              <li>Checked: a bill covered by an advance is linked to the original advance payment, so nothing is counted twice.</li>
+              <li>D2 decided: Society Health counts system entries as credit income; no change there.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="p3">
+        <h2>Phase 3: Cron, Re-log, Notice APIs</h2>
+        <ul>
+          <li><strong>Cron</strong> in <code>src/config/cron-jobs.js</code>: <code>monthlyCollectionEntryJob</code>, <code>"0 20 5 1 * *"</code>, <code>Asia/Kolkata</code>. Started in <code>server.js</code> with the other deployed-environment jobs.
+            <ol>
+              <li>Global flag off → log and stop.</li>
+              <li>Load societies with the toggle on, in batches of ~50.</li>
+              <li>Drop societies that already have a system entry for the period (active or deleted).</li>
+              <li>One collections query per batch, then create entries. Each society in its own try/catch. Whole job in try/catch (unhandled rejections shut the process down).</li>
+              <li>Summary log: created, skipped (existing / empty / disabled), failed.</li>
+            </ol>
+          </li>
+          <li><strong>Re-log</strong> routes in <code>expense.routes.js</code>:
+            <ul>
+              <li><code>GET /get-relog-months/:society_id</code>: past months with collections and no active system entry (range: D4).</li>
+              <li><code>POST /relog-monthly-collection</code> <code>{ society_id, period }</code>: admin check, flag check, refuse current month / existing / empty; then <code>createSystemEntry</code> with <code>userId</code> = admin.</li>
+            </ul>
+          </li>
+          <li><strong>Notice</strong>: <code>PUT /mark-collection-notice-seen/:society_id</code>; notice state returned with the Finance list.</li>
+          <li><code>expense.doc.js</code> Swagger for the new routes; <code>expense.controller.js</code> handlers.</li>
+          <li>Manual run helper (script or admin-only route) to trigger the job for one month on dev for testing.</li>
+        </ul>
+        <h3>Tests</h3>
+        <ul>
+          <li>Job twice for the same month creates one entry; deleted entry is not re-created by the job.</li>
+          <li>One society throwing doesn't stop the batch.</li>
+          <li>Re-log refusals (current month, existing, empty, flag off) and success with admin ownership.</li>
+        </ul>
+      </section>
+
+      <section id="p4">
+        <h2>Phase 4: Filters, Totals, Reports</h2>
+        <p>One helper in <code>expense.dao.js</code>, used everywhere an amount is read:</p>
+        <pre><code>// selectedTypes from the payment-type filter (cash, cheque, online, gateway, receipt)
+buildEffectiveAmountStages(selectedTypes)
+// → for source: system, $addFields amount = sum of breakdown[].net for selected types
+//   and keep full_amount; manual entries unchanged; then drop amount 0</code></pre>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Function</th><th>Change</th></tr></thead>
+            <tbody>
+              <tr><td><code>applyTransactionTypeFilter</code></td><td>Also match system entries whose breakdown has a selected type (<code>$elemMatch</code>). <code>gateway</code> matches system credit entries only; never debits.</td></tr>
+              <tr><td><code>getSocietyExpenses</code></td><td>Both paths (plain and search) apply the helper before paging and totals. Search-by-amount uses the shown amount.</td></tr>
+              <tr><td><code>getExpenseReportSummary</code></td><td>Helper before <code>$facet</code>. <code>paymentMethods</code> facet unwinds system breakdowns so cash/cheque/online/gateway each get their share. Monthly trend and month-on-month use the shown amount.</td></tr>
+              <tr><td><code>getAllExpensesForExport</code> + Excel/PDF</td><td>Rows show the shown amount; system rows labelled "System"; payment column shows the selected types or "Mixed".</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Tests</h3>
+        <ul>
+          <li>The BRD example: ₹50,000 entry with ₹20,000 cash; filter Cash · Credit shows ₹20,000; no filter shows ₹50,000.</li>
+          <li>Cash + Cheque sums both; Gateway with Debit returns nothing; totals equal the sum of rows.</li>
+          <li>Existing manual-only results unchanged (regression on current tests).</li>
+        </ul>
+        <div class="callout warning">
+          <div class="callout-icon">🔗</div>
+          <div class="callout-content">
+            <div class="callout-title">Shared contract</div>
+            List, summary and export responses are used by the Finance screen and Reports → Expense Report. Run an impact check across the frontend before merging.
+          </div>
+        </div>
+      </section>
+
+      <section id="p5">
+        <h2>Phase 5: Frontend Finance</h2>
+        <p>Folder: <code>src/services/society-management/expenses/</code>, plus <code>Reports/ExpenseReport/</code>.</p>
+        <ul>
+          <li><code>constants/index.ts</code>: <code>GATEWAY</code> filter value, system type.</li>
+          <li><code>types/*</code>: <code>source</code>, <code>period</code>, <code>breakdown</code>, <code>full_amount</code>, notice state.</li>
+          <li><code>view-expense/expense-listing.tsx</code>: "System" label, gateway charges line, shown amount under a filter.</li>
+          <li>Entry detail: breakdown by payment type with fee, GST, charges.</li>
+          <li><code>view-expense/expense-search-and-filter.tsx</code>: Gateway option, only when Credit or All is selected.</li>
+          <li><code>add-expense-form.tsx</code> + new hooks: "Log monthly collection" option with month picker from <code>get-relog-months</code>.</li>
+          <li>Pop-up on the Finance landing until seen; calls <code>mark-collection-notice-seen</code>.</li>
+          <li>Expense Report: gateway in the payment-method breakdown.</li>
+          <li>i18n: English, Hindi, Gujarati.</li>
+        </ul>
+      </section>
+
+      <section id="p6">
+        <h2>Phase 6: Toggles (Frontend + Admin)</h2>
+        <ul>
+          <li><strong>Frontend</strong> <code>setup-new-building/feature-configuration/</code>: new switch in <code>expense-management-section.tsx</code>, wired through <code>feature-configuration.types.ts</code>, <code>.utils.ts</code>, <code>hooks/use-feature-config.ts</code>. Hidden when the global flag is off. i18n.</li>
+          <li><strong>Admin</strong> <code>ebuilding-admin/src/modules/PlatformConfig/</code>: <code>useMonthlyCollectionFlag.ts</code> hook and a switch on <code>PlatformConfigPage.tsx</code>, copying <code>useStaffAttendanceModuleFlag.ts</code>.</li>
+        </ul>
+      </section>
+
+      <section id="p7">
+        <h2>Phase 7: Past-Months Script &amp; Rollout</h2>
+        <ul>
+          <li><code>scripts/backfill-monthly-collection-entries.js</code>: current FY up to the last completed month, every eligible society, uses <code>calculateMonthlyCollection</code> + <code>createSystemEntry</code> with <code>notify: false</code>. Flags: <code>--dry-run</code> (default), <code>--society</code>, <code>--from</code>/<code>--to</code>. Prints a per-society, per-month table.</li>
+          <li>Rollout order:
+            <ol>
+              <li>Merge and deploy with the <strong>global flag off</strong>.</li>
+              <li>Dry run on dev; check figures for a few societies against the Transaction Report.</li>
+              <li>Prod dry run, then real run, <strong>only with explicit approval</strong>.</li>
+              <li>Turn the global flag on; release update tells admins about the entries and the toggle.</li>
+              <li>Watch the first 05:20 run on the 1st.</li>
+            </ol>
+          </li>
+        </ul>
+      </section>
+
+      <section id="decisions">
+        <h2>4. Decisions Needed</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>#</th><th>Question</th><th>Proposal</th></tr></thead>
+            <tbody>
+              <tr><td>D1</td><td>Which payments count.</td><td>Only money credited to the society. No vendor or subscription payments. <span class="pill pill-green">Decided</span></td></tr>
+              <tr><td>D2</td><td>Should Society Health ignore system entries for "has credit income" (F5)?</td><td>No: system entries count as credit income in the health check. No code change. <span class="pill pill-green">Decided</span></td></tr>
+              <tr><td>D3</td><td>Gateway payment with no <code>settlement_amount</code>.</td><td>Dev has none, so skip and log. <span class="pill pill-green">Decided</span></td></tr>
+              <tr><td>D4</td><td>How far back can an admin re-log?</td><td>Current financial year (1 April to 31 March). <span class="pill pill-green">Decided</span></td></tr>
+              <tr><td>D5</td><td>Name of the system <code>transaction_type</code>.</td><td>Later; placeholder constant until then.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="qa">
+        <h2>5. End-to-End QA</h2>
+        <ul>
+          <li>Society with cash, cheque, manual online and gateway payments in one month → one credit entry, correct breakdown, charges line adds up.</li>
+          <li>Filters: each payment type alone, combinations, Gateway with Credit and with Debit; totals match rows; Excel/PDF match the screen.</li>
+          <li>Delete, job re-run (stays deleted), re-log (admin owner, notifications).</li>
+          <li>Toggle off: no entry next month; on again: entries resume, gap can be re-logged.</li>
+          <li>Global flag off: toggle hidden, job and re-log stop.</li>
+          <li>Pop-up shows once per admin, not again on another device.</li>
+          <li>Member notifications follow "Show Expenses to Members".</li>
+        </ul>
+      </section>
+
+    </main>
+  </div>
+
+  <footer>
+    Technical Plan &bull; E Building Society Management System &bull; November 2026
+  </footer>
+
+</body>
+</html>

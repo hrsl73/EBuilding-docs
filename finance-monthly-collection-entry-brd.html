@@ -392,6 +392,7 @@
           <li><strong>Model</strong> <code>expense.model.js</code>: <code>user_id</code> (required, the admin who added it), <code>purpose</code>, <code>amount</code>, <code>transaction_type</code> (<code>cash</code> | <code>cheque</code> | <code>online</code>, required), <code>type</code> (<code>credit</code> | <code>debit</code>), <code>society_id</code>, <code>media_ids</code>, <code>date_of_expense</code>, <code>cheque_number</code>, <code>is_active</code> (soft delete).</li>
           <li><strong>Routes</strong> under <code>/society/expense</code>: <code>POST /create-society-expense</code>, <code>GET /get-society-expenses/:society_id</code>, <code>PUT /delete-society-expense/:expense_id</code> (soft delete), plus report summary and Excel/PDF exports. Entries can be added and deleted but not edited.</li>
           <li><strong>Create flow</strong>: checks the caller is an active society admin, saves the entry, writes an activity log (<code>EXPENSE_CREATED</code>), then notifies society members. Members are skipped when <code>society.is_expense_management_enabled_for_member</code> is off.</li>
+          <li><strong>Create input</strong>: the create call saves the request body as sent. With this feature, manual creates must only accept the existing manual fields and must refuse the gateway and system payment types, so a system entry can't be created by hand.</li>
           <li><strong>Totals</strong>: the listing adds up credits and debits into profit/loss. A system credit entry flows into these totals with no extra work.</li>
         </ul>
         <div class="callout warning">
@@ -443,7 +444,7 @@
               <tr><td>R1</td><td>One system credit entry per society per month, created automatically. System entries are <strong>always credit</strong>; there is no system debit.</td></tr>
               <tr><td>R2</td><td>The entry is dated the <strong>last day of the month</strong> it covers (IST).</td></tr>
               <tr><td>R3</td><td>A payment belongs to the month in which it was <strong>completed</strong>, not the month of the bill it pays.</td></tr>
-              <tr><td>R4</td><td>All society bill collections count: maintenance, special bills, water charges, advance payments, place bookings and dues. See <a href="#counted">section 4</a>.</td></tr>
+              <tr><td>R4</td><td>Only money actually credited to the society counts: maintenance (including water and late charges on the bill), special bills, advance payments and place bookings. Nothing paid to vendors or to the platform (subscriptions) is counted. See <a href="#counted">section 4</a>.</td></tr>
               <tr><td>R5</td><td>Cash, cheque and manual online payments count at their full amount.</td></tr>
               <tr><td>R6</td><td>Gateway payments count at <code>settlement_amount</code> from the Easebuzz object on the payment, the amount actually received.</td></tr>
               <tr><td>R7</td><td>The entry carries a breakdown by payment type so it can be audited, and shows the <strong>total amount deducted by the gateway</strong> for the month.</td></tr>
@@ -474,7 +475,8 @@
               <tr><td>Special bills</td><td><code>module_type: special_bill</code></td><td><span class="pill pill-green">Yes</span></td></tr>
               <tr><td>Place bookings paid online</td><td><code>module_type: special_bill</code>, empty <code>maintenance_id</code></td><td><span class="pill pill-green">Yes</span></td></tr>
               <tr><td>Advance payments</td><td>Linked from <code>advancePayment.transaction_id</code></td><td><span class="pill pill-green">Yes</span>, in the month the advance was paid</td></tr>
-              <tr><td>Dues / late charges</td><td><code>module_type: member_charge</code></td><td><span class="pill pill-green">Yes</span></td></tr>
+              <tr><td>Dues / late charges</td><td>Added to the maintenance bill (<code>maintenanceDueCharge</code>), paid with it</td><td><span class="pill pill-green">Yes</span> (covered by the bill payment)</td></tr>
+              <tr><td>Vendor service payments</td><td><code>member_charge</code> (member pays a vendor for a service booking)</td><td><span class="pill pill-red">No</span> (vendor money)</td></tr>
               <tr><td>Society subscription, AI subscription</td><td><code>subscription</code>, <code>ai_subscription</code></td><td><span class="pill pill-red">No</span> (paid to the platform)</td></tr>
               <tr><td>Vendor wallet</td><td><code>vendor_credit</code></td><td><span class="pill pill-red">No</span> (vendor money)</td></tr>
             </tbody>
@@ -514,7 +516,7 @@
           <div class="callout-icon">🔍</div>
           <div class="callout-content">
             <div class="callout-title">Decided: <code>settlement_amount</code></div>
-            The net figure for a gateway payment is <code>settlement_amount</code>. Before build we still count successful gateway payments on dev with an empty <code>settlement_amount</code>. In the current code every successful gateway payment gets these fields from the Easebuzz webhook, so the count is expected to be zero. If older payments turn out to be missing them, that is handled in the past-months script, not in the monthly entry. If the job ever meets a payment with no <code>settlement_amount</code>, it writes a server log for developers; admins see nothing extra.
+            The net figure for a gateway payment is <code>settlement_amount</code>. Dev check (4 Nov 2026): all 24 completed society gateway payments have <code>settlement_amount</code>, and it equals <code>payment_amount − service_fee − service_tax</code> in every case. Values are stored as text, so the job converts them to numbers. If the job ever meets a payment with no <code>settlement_amount</code>, it writes a server log for developers; admins see nothing extra.
           </div>
         </div>
       </section>
@@ -599,11 +601,12 @@
         <h3>Re-log is refused when</h3>
         <ul>
           <li>The month isn't over yet.</li>
+          <li>The month is outside the current financial year (1 April to 31 March).</li>
           <li>The month already has an active system entry.</li>
           <li>The month has no collections.</li>
           <li>The feature is off for the society.</li>
         </ul>
-        <p>The form can list the months that can be re-logged (past months with collections and no active entry), so the admin doesn't have to guess.</p>
+        <p>The form can list the months that can be re-logged (past months of the current financial year with collections and no active entry), so the admin doesn't have to guess.</p>
       </section>
 
       <!-- 9. Notifications & Logs -->
@@ -660,7 +663,7 @@
             <tbody>
               <tr><td><code>source</code></td><td>String enum: <code>manual</code> | <code>system</code>, default <code>manual</code></td><td>Tells system entries apart. Existing rows read as manual. When <code>source</code> is <code>system</code>, <code>type</code> must be <code>credit</code>; the model rejects anything else.</td></tr>
               <tr><td><code>period</code></td><td>String <code>YYYY-MM</code></td><td>The month the system entry covers.</td></tr>
-              <tr><td><code>breakdown</code></td><td>Object</td><td>Per payment type: count, gross, net. Gateway also has fee, GST and total charges (gross − net).</td></tr>
+              <tr><td><code>breakdown</code></td><td>Array, one item per payment type</td><td>Each item: <code>payment_type</code>, count, gross, net. An array so payment-type filters can match on <code>payment_type</code>. Gateway also has fee, GST and total charges (gross − net).</td></tr>
               <tr><td><code>transaction_ids</code></td><td>ObjectId[] → Transaction</td><td>Every payment counted, so each figure can be traced and recalculated.</td></tr>
               <tr><td><code>user_id</code></td><td>Change: not required when <code>source</code> is <code>system</code></td><td>Empty for monthly-job and script entries (system ownership, same approach as the activity log). Set to the admin for re-logged entries.</td></tr>
               <tr><td><code>transaction_type</code></td><td>Change: new dedicated value for system entries (name to be decided)</td><td>One entry spans several payment types, so it gets its own type instead of cash/cheque/online. The breakdown carries the amount received per type, and filters use it (see <a href="#type-filter">Filtering by payment type</a>).</td></tr>
@@ -686,13 +689,13 @@
           <li><strong>Online</strong> stays for manual online payments only; gateway money is not counted under it.</li>
         </ul>
         <h3>Example <code>breakdown</code> (illustrative figures)</h3>
-        <pre><code>{
-  "cash":    { "count": 12, "gross": 36000,  "net": 36000 },
-  "cheque":  { "count": 3,  "gross": 9000,   "net": 9000 },
-  "online":  { "count": 2,  "gross": 6000,   "net": 6000 },
-  "gateway": { "count": 40, "gross": 120000, "service_fee": 240, "service_tax": 43.2,
-               "charges": 283.2, "net": 119716.8 }
-}
+        <pre><code>[
+  { "payment_type": "cash",    "count": 12, "gross": 36000,  "net": 36000 },
+  { "payment_type": "cheque",  "count": 3,  "gross": 9000,   "net": 9000 },
+  { "payment_type": "online",  "count": 2,  "gross": 6000,   "net": 6000 },
+  { "payment_type": "gateway", "count": 40, "gross": 120000, "service_fee": 240,
+    "service_tax": 43.2, "charges": 283.2, "net": 119716.8 }
+]
 // amount = 36000 + 9000 + 6000 + 119716.8 = 170716.8</code></pre>
         <h3>Other models</h3>
         <ul>
@@ -789,7 +792,7 @@
           <table>
             <thead><tr><th>#</th><th>Item</th><th>Status</th></tr></thead>
             <tbody>
-              <tr><td>1</td><td>Gateway net = <code>settlement_amount</code>. A dev count of payments with it empty (expected zero) is still to run before build.</td><td><span class="pill pill-green">Decided</span></td></tr>
+              <tr><td>1</td><td>Gateway net = <code>settlement_amount</code>. Dev check: none empty, all match fee + GST.</td><td><span class="pill pill-green">Decided</span></td></tr>
               <tr><td>2</td><td>Payments with no <code>approved_at</code> are skipped (rare).</td><td><span class="pill pill-green">Decided</span></td></tr>
               <tr><td>3</td><td>Job time 05:20 IST on the 1st.</td><td><span class="pill pill-green">Decided</span></td></tr>
               <tr><td>4</td><td>System entries have no user and no single payment type (see item 9 for the type).</td><td><span class="pill pill-green">Decided</span></td></tr>
