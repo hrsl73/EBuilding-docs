@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Calling R&D — E-Building Docs</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --border: #2b3544;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.12);
+      --green: #34d399;
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+    .back-link {
+      display: inline-block;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    .back-link:hover { text-decoration: underline; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      line-height: 1.2;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin: 0;
+      font-size: 16px;
+    }
+    .meta {
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    h2 {
+      font-size: 22px;
+      margin: 36px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 {
+      font-size: 17px;
+      margin: 20px 0 8px;
+      color: var(--accent);
+    }
+    p { margin: 0 0 14px; }
+    ul { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 16px 0;
+    }
+    .flow {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      overflow-x: auto;
+      margin: 10px 0 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      font-weight: 600;
+      color: var(--text);
+    }
+    tr:last-child td { border-bottom: none; }
+    code {
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .pros { color: var(--green); font-weight: 600; }
+    .cons { color: var(--amber); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="back-link" href="index.html">← Back to Docs Hub</a>
+
+    <header>
+      <span class="badge">R&amp;D Notes</span>
+      <h1>AI Voice Calling — Architecture &amp; Options</h1>
+      <p class="subtitle">Research notes on how to build or integrate AI agents that make and receive phone calls on our behalf.</p>
+      <div class="meta">Last updated: December 9, 2026</div>
+    </header>
+
+    <section>
+      <h2>1. How It Works Under the Hood</h2>
+      <p>There are two primary architectures for real-time AI voice calling:</p>
+
+      <div class="card">
+        <h3>A. Cascaded Pipeline (Most Common &amp; Flexible)</h3>
+        <div class="flow">Phone Call (Twilio / Telnyx) ⇄ WebSocket Audio → STT (Deepgram) → LLM (Gemini / GPT-4o) → TTS (ElevenLabs / Cartesia) → Phone Call</div>
+        <ul>
+          <li><span class="pros">Pros:</span> Full control over voice, prompts, model selection, and cost optimization.</li>
+          <li><span class="cons">Cons:</span> Slightly higher end-to-end latency (typically 600ms–1.2s).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>B. Native Speech-to-Speech (Lowest Latency)</h3>
+        <div class="flow">Phone Call ⇄ Multimodal Realtime Model (Gemini Live API / OpenAI Realtime API)</div>
+        <ul>
+          <li><span class="pros">Pros:</span> Sub-500ms latency, handles interruptions ("barge-in") and tone naturally.</li>
+          <li><span class="cons">Cons:</span> Higher per-minute cost, less granular control over the exact voice.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Build vs. Buy Options</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Approach</th>
+            <th>Best For</th>
+            <th>Top Tools / Platforms</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Managed Voice AI Platforms</strong></td>
+            <td>Fastest MVP (days, not weeks). Handles telephony, VAD, and latency out of the box.</td>
+            <td><strong>Vapi</strong>, <strong>Retell AI</strong>, <strong>Bland AI</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Open-Source Frameworks</strong></td>
+            <td>Full control, custom logic, lower cost at scale.</td>
+            <td><strong>Pipecat</strong> (Python), <strong>LiveKit Agents</strong> (Python/Node)</td>
+          </tr>
+          <tr>
+            <td><strong>DIY (Raw APIs)</strong></td>
+            <td>Maximum customization and deep understanding of the audio pipeline.</td>
+            <td><strong>Twilio Media Streams</strong> + <strong>Deepgram</strong> + <strong>Gemini/OpenAI</strong> + <strong>ElevenLabs</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>3. Key Technical &amp; Compliance Factors</h2>
+      <ul>
+        <li><strong>Latency &amp; Interruptions (Barge-in):</strong> If a human interrupts the AI mid-sentence, the AI must stop speaking immediately. Platforms like Vapi, Retell, and LiveKit handle this via VAD (Voice Activity Detection).</li>
+        <li><strong>Function / Tool Calling:</strong> The AI should be able to call backend APIs <em>during</em> the call (e.g., checking availability, booking a slot, or logging call outcomes).</li>
+        <li><strong>Telephony &amp; Region:</strong>
+          <ul>
+            <li>Global / US: <strong>Twilio</strong>, <strong>Telnyx</strong></li>
+            <li>India: <strong>Exotel</strong>, <strong>Plivo</strong>, or <strong>Twilio</strong> (note: India has strict TRAI / DLT regulations for automated outbound calls).</li>
+          </ul>
+        </li>
+        <li><strong>Estimated Cost:</strong> Managed platforms typically cost ~<code>$0.07–$0.15/min</code> (telephony + LLM + TTS). Self-hosting with Pipecat or LiveKit can reduce this to ~<code>$0.02–$0.05/min</code>.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>4. Open Questions for Next Steps</h2>
+      <ul>
+        <li><strong>Primary Use Case:</strong> Appointment reminders, lead qualification, customer support, or personal assistant?</li>
+        <li><strong>POC Path:</strong> Test a managed platform (Vapi / Retell) vs. building a small Python/FastAPI prototype (e.g., with Pipecat + Twilio).</li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>
